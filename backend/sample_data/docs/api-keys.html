@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Managing API Keys - Acme Cloud Docs</title>
+  </head>
+  <body>
+    <nav>Home | Guides | API Reference | Pricing</nav>
+    <header>Acme Cloud Documentation</header>
+    <main>
+      <h1>Managing API Keys</h1>
+      <p>
+        API keys authenticate server-to-server requests. You can create, list, and
+        rotate keys from the dashboard under Settings &rarr; API Keys, or via the API.
+      </p>
+      <h2>Rotating an API key</h2>
+      <p>
+        To rotate an API key, open Settings &rarr; API Keys, select the key, and click
+        "Rotate". Rotating immediately invalidates the old secret and issues a new one.
+        Programmatically, send a POST request to the key's rotate endpoint. Update your
+        applications with the new secret right away, because the previous secret stops
+        working as soon as rotation completes.
+      </p>
+      <h2>Revoking a key</h2>
+      <p>
+        Revoking permanently disables a key without issuing a replacement. Use revoke
+        when a key is no longer needed; use rotate when you need continued access with a
+        fresh secret.
+      </p>
+    </main>
+    <footer>(c) Acme Cloud. All rights reserved. Terms · Privacy</footer>
+  </body>
+</html>

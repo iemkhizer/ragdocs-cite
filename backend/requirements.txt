@@ -1,0 +1,27 @@
+# RAG Citations Chatbot - backend dependencies
+# Phase 0 (scaffolding / API core). Later phases append their own deps below.
+
+# --- Web framework / API core ---
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+pydantic>=2.7.0
+pydantic-settings>=2.3.0
+python-dotenv>=1.0.1
+
+# --- Phase 1: ingestion pipeline ---
+openai>=1.40.0              # embeddings (text-embedding-3-small) + generation later
+qdrant-client>=1.9.0        # vector database client
+pymupdf>=1.24.0             # PDF text + layout extraction (imported as `fitz`)
+beautifulsoup4>=4.12.0      # HTML cleaning / boilerplate stripping
+lxml>=5.2.0                 # fast HTML + sitemap XML parsing
+requests>=2.32.0            # fetch sitemaps, web pages, remote specs
+PyYAML>=6.0                 # parse YAML OpenAPI/Swagger specs
+tenacity>=8.3.0             # retry/backoff for embedding API calls
+
+# Optional (not installed by default; enables JS-rendered docs scraping):
+#   playwright>=1.44.0   -> then run: playwright install chromium
+
+# --- Phase 2: retrieval + generation core ---
+langgraph>=0.2.0            # query pipeline orchestration (trace-aware node graph)
+langchain-core>=0.3.0       # core types used by langgraph
+sentence-transformers>=3.0.0  # local cross-encoder re-ranker (pulls torch)

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Authentication - Acme Cloud Docs</title>
+  </head>
+  <body>
+    <nav>Home | Guides | API Reference | Pricing</nav>
+    <header>Acme Cloud Documentation</header>
+    <main>
+      <h1>Authentication</h1>
+      <p>
+        Acme Cloud supports two authentication methods: short-lived bearer tokens for
+        user sessions, and long-lived API keys for server-to-server integrations.
+      </p>
+      <h2>Bearer tokens</h2>
+      <p>
+        Obtain a bearer token by calling the login endpoint with an email and password.
+        Tokens expire after one hour; use the refresh token to obtain a new one.
+      </p>
+      <h2>API keys</h2>
+      <p>
+        API keys are sent in the <code>X-API-Key</code> header. Treat them like passwords:
+        never commit them to source control. If a key is exposed, rotate it immediately.
+      </p>
+    </main>
+    <footer>(c) Acme Cloud. All rights reserved. Terms · Privacy</footer>
+  </body>
+</html>

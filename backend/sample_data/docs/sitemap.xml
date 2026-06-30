@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Sample sitemap for the demo docs site. Serve this folder locally with:
+      python -m http.server 9000 --directory backend/sample_data/docs
+  then ingest with:
+      python scripts/ingest_cli.py --web http://localhost:9000/sitemap.xml
+-->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>http://localhost:9000/getting-started.html</loc></url>
+  <url><loc>http://localhost:9000/authentication.html</loc></url>
+  <url><loc>http://localhost:9000/api-keys.html</loc></url>
+</urlset>
