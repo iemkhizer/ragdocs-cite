@@ -5,7 +5,15 @@ import AnswerText from "./AnswerText";
 import ConfidenceBadge from "./ConfidenceBadge";
 import TracePanel, { SourcesList } from "./TracePanel";
 
-export default function Message({ message }: { message: ChatMessage }) {
+export default function Message({
+  message,
+  showCitations = true,
+  showTrace = true,
+}: {
+  message: ChatMessage;
+  showCitations?: boolean;
+  showTrace?: boolean;
+}) {
   const [traceOpen, setTraceOpen] = useState(false);
   const [highlightId, setHighlightId] = useState<string | null>(null);
 
@@ -17,7 +25,7 @@ export default function Message({ message }: { message: ChatMessage }) {
     );
   }
 
-  const citations = message.citations ?? [];
+  const citations = showCitations ? message.citations ?? [] : [];
 
   const focusCitation = (marker: number) => {
     const c = citations.find((x) => x.marker === marker);
@@ -57,13 +65,15 @@ export default function Message({ message }: { message: ChatMessage }) {
         {!message.streaming && (
           <>
             <SourcesList citations={citations} onSelect={focusChunk} />
-            <TracePanel
-              open={traceOpen}
-              onToggle={() => setTraceOpen((o) => !o)}
-              retrievedChunks={message.retrievedChunks ?? []}
-              trace={message.trace ?? []}
-              highlightChunkId={highlightId}
-            />
+            {showTrace && (
+              <TracePanel
+                open={traceOpen}
+                onToggle={() => setTraceOpen((o) => !o)}
+                retrievedChunks={message.retrievedChunks ?? []}
+                trace={message.trace ?? []}
+                highlightChunkId={highlightId}
+              />
+            )}
           </>
         )}
       </div>

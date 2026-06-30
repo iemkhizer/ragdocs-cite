@@ -25,6 +25,9 @@ export default defineConfig({
       "/ingest": { target: "http://localhost:8000", changeOrigin: true },
       "/sources": { target: "http://localhost:8000", changeOrigin: true },
       "/analytics": { target: "http://localhost:8000", changeOrigin: true },
+      "/auth": { target: "http://localhost:8000", changeOrigin: true },
+      "/users": { target: "http://localhost:8000", changeOrigin: true },
+      "/suggestions": { target: "http://localhost:8000", changeOrigin: true },
     },
   },
 });

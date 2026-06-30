@@ -193,6 +193,47 @@ class VectorStore:
             for (stype, sname), count in sorted(sources.items())
         ]
 
+    def sample_sections(self, limit: int = 40) -> list[dict]:
+        """Sample distinct (source_type, source_name, section_title) triples.
+
+        Used to build content-aware chat suggestions from the ingested corpus.
+        """
+
+        seen: set[tuple[str, str, str]] = set()
+        out: list[dict] = []
+        try:
+            records, _ = self._client.scroll(
+                collection_name=self.collection,
+                with_payload=["source_type", "source_name", "section_title"],
+                with_vectors=False,
+                limit=max(limit * 6, 60),
+            )
+        except Exception:
+            return out
+        for record in records:
+            payload = record.payload or {}
+            section = (payload.get("section_title") or "").strip()
+            if not section:
+                continue
+            key = (
+                payload.get("source_type", ""),
+                payload.get("source_name", ""),
+                section.lower(),
+            )
+            if key in seen:
+                continue
+            seen.add(key)
+            out.append(
+                {
+                    "source_type": payload.get("source_type", ""),
+                    "source_name": payload.get("source_name", ""),
+                    "section_title": section,
+                }
+            )
+            if len(out) >= limit:
+                break
+        return out
+
 
 _store: VectorStore | None = None
 

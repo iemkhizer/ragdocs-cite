@@ -1,5 +1,11 @@
 import { config } from "./config";
-import type { ChatResponse } from "./types";
+import type {
+  AnalyticsResponse,
+  ChatResponse,
+  SuggestionsResponse,
+  UserOut,
+  UserUpdate,
+} from "./types";
 
 export interface StreamHandlers {
   onToken: (text: string) => void;
@@ -97,4 +103,57 @@ export async function chatJson(question: string): Promise<ChatResponse> {
   });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return (await res.json()) as ChatResponse;
+}
+
+/** Fetch aggregated usage analytics from GET /analytics. */
+export async function fetchAnalytics(limit = 8): Promise<AnalyticsResponse> {
+  const res = await fetch(`${config.apiBaseUrl}/analytics?limit=${limit}`, {
+    headers: { Accept: "application/json" },
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return (await res.json()) as AnalyticsResponse;
+}
+
+/** Fetch dynamic, content-aware chat suggestions. */
+export async function fetchSuggestions(limit = 4): Promise<SuggestionsResponse> {
+  const res = await fetch(`${config.apiBaseUrl}/suggestions?limit=${limit}`, {
+    headers: { Accept: "application/json" },
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return (await res.json()) as SuggestionsResponse;
+}
+
+/** Sign in (creates the account on first use). */
+export async function login(
+  email: string,
+  name: string,
+  plan: string
+): Promise<UserOut> {
+  const res = await fetch(`${config.apiBaseUrl}/auth/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, name, plan }),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return (await res.json()) as UserOut;
+}
+
+/** Restore a session by email. Returns null if not found / unreachable. */
+export async function getMe(email: string): Promise<UserOut | null> {
+  const res = await fetch(`${config.apiBaseUrl}/auth/me?email=${encodeURIComponent(email)}`, {
+    headers: { Accept: "application/json" },
+  });
+  if (!res.ok) return null;
+  return (await res.json()) as UserOut;
+}
+
+/** Update profile / theme / settings. */
+export async function patchUser(id: number, patch: UserUpdate): Promise<UserOut> {
+  const res = await fetch(`${config.apiBaseUrl}/users/${id}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(patch),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return (await res.json()) as UserOut;
 }

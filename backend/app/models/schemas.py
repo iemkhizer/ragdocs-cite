@@ -160,6 +160,15 @@ class SourceCount(BaseModel):
     count: int
 
 
+class DailyCount(BaseModel):
+    """Per-day query volume, split by answered vs. refused."""
+
+    date: str = Field(description="Calendar day, YYYY-MM-DD (UTC).")
+    answered: int = 0
+    refused: int = 0
+    total: int = 0
+
+
 class AnalyticsResponse(BaseModel):
     """Aggregated usage analytics for `GET /analytics`."""
 
@@ -172,6 +181,9 @@ class AnalyticsResponse(BaseModel):
         default_factory=list, description="Questions the bot could not answer (documentation gaps)."
     )
     top_sources: list[SourceCount] = Field(default_factory=list)
+    over_time: list[DailyCount] = Field(
+        default_factory=list, description="Daily query volume (answered vs. refused), oldest first."
+    )
 
 
 # --------------------------------------------------------------------------- #
@@ -216,3 +228,65 @@ class IngestResult(BaseModel):
     total_chunks: int
     total_embedded: int
     sources: list[SourceIngestReport]
+
+
+# --------------------------------------------------------------------------- #
+# Users / accounts / settings
+# --------------------------------------------------------------------------- #
+class UserSettings(BaseModel):
+    """Per-user UI preferences ('other settings')."""
+
+    show_citations: bool = True
+    show_trace: bool = True
+    stream_responses: bool = True
+    compact_density: bool = False
+
+
+class LoginRequest(BaseModel):
+    """Lightweight sign-in / registration payload (no password)."""
+
+    email: str = Field(min_length=3, max_length=320)
+    name: str = Field(min_length=1, max_length=120)
+    plan: str | None = Field(default=None, description="Selected plan; defaults to Free.")
+
+
+class UserUpdate(BaseModel):
+    """Partial update for a user's profile and settings."""
+
+    name: str | None = Field(default=None, max_length=120)
+    plan: str | None = Field(default=None, max_length=40)
+    theme: str | None = Field(default=None, pattern="^(light|dark)$")
+    settings: UserSettings | None = None
+
+
+class UserOut(BaseModel):
+    """User as returned to the client."""
+
+    id: int
+    email: str
+    name: str
+    plan: str
+    theme: str
+    settings: UserSettings
+
+
+# --------------------------------------------------------------------------- #
+# Dynamic chat suggestions
+# --------------------------------------------------------------------------- #
+class Suggestion(BaseModel):
+    """A starter prompt shown on the empty chat screen."""
+
+    title: str
+    question: str
+    icon: str = Field(default="message", description="Icon key resolved by the frontend.")
+    source_type: SourceType | None = None
+
+
+class SuggestionsResponse(BaseModel):
+    """Dynamic, content-aware chat suggestions."""
+
+    suggestions: list[Suggestion] = Field(default_factory=list)
+    origin: str = Field(
+        default="default",
+        description="Where suggestions came from: 'usage', 'sources', or 'default'.",
+    )

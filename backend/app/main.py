@@ -17,7 +17,10 @@ from app.analytics.store import init_db
 from app.api.analytics import router as analytics_router
 from app.api.chat import router as chat_router
 from app.api.ingest import router as ingest_router
+from app.api.suggestions import router as suggestions_router
+from app.api.users import router as users_router
 from app.config import get_settings
+from app.db import init_db as init_user_db
 
 settings = get_settings()
 
@@ -33,6 +36,10 @@ async def lifespan(_app: FastAPI):
         init_db()
     except Exception:  # non-fatal; analytics is best-effort and also inits lazily
         logger.warning("Could not initialize analytics DB at startup", exc_info=True)
+    try:
+        init_user_db()
+    except Exception:  # non-fatal; surfaced on first user request otherwise
+        logger.warning("Could not initialize user database at startup", exc_info=True)
     yield
 
 
@@ -84,6 +91,9 @@ def create_app() -> FastAPI:
     app.include_router(chat_router)
     # Phase 5: usage analytics (JSON + dashboard).
     app.include_router(analytics_router)
+    # User accounts / settings + dynamic chat suggestions.
+    app.include_router(users_router)
+    app.include_router(suggestions_router)
 
     logger.info("%s v%s initialized (env=%s)", settings.app_name, __version__, settings.environment)
     return app

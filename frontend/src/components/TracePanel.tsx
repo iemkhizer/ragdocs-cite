@@ -3,6 +3,7 @@
 // letting anyone audit why the bot answered the way it did.
 
 import type { Citation, RetrievedChunk, TraceStep } from "../types";
+import { IconChevronRight } from "./icons";
 
 const SOURCE_LABEL: Record<string, string> = {
   pdf: "PDF",
@@ -58,7 +59,9 @@ export default function TracePanel({
   return (
     <div className="trace-panel">
       <button className="trace-toggle" onClick={onToggle} aria-expanded={open}>
-        <span className={`chevron ${open ? "open" : ""}`}>▶</span>
+        <span className={`chevron ${open ? "open" : ""}`}>
+          <IconChevronRight size={14} />
+        </span>
         Retrieval trace ({retrievedChunks.length} chunk{retrievedChunks.length === 1 ? "" : "s"})
       </button>
 

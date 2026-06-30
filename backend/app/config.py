@@ -96,6 +96,12 @@ class Settings(BaseSettings):
     # --- Analytics ---
     analytics_db_path: str = Field(default="./data/analytics.db")
 
+    # --- User accounts / settings database ---
+    # SQLAlchemy URL. Defaults to a zero-config local SQLite file. For production
+    # use PostgreSQL, e.g. postgresql+psycopg://user:pass@host:5432/ragdocs
+    database_url: str = Field(default="sqlite:///./data/app.db")
+    default_plan: str = Field(default="Free")
+
 
 @lru_cache
 def get_settings() -> Settings:

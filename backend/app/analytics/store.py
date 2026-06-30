@@ -22,6 +22,7 @@ from datetime import datetime, timezone
 from app.config import get_settings
 from app.models.schemas import (
     AnalyticsResponse,
+    DailyCount,
     QuestionCount,
     RetrievedChunk,
     SourceCount,
@@ -151,6 +152,28 @@ def get_analytics(limit: int = 10) -> AnalyticsResponse:
             except (json.JSONDecodeError, TypeError):
                 continue
 
+        # Daily volume (last 30 days with activity), answered vs. refused.
+        over_time = [
+            DailyCount(
+                date=row["day"],
+                answered=row["answered"],
+                refused=row["refused"],
+                total=row["total"],
+            )
+            for row in reversed(
+                conn.execute(
+                    """
+                    SELECT date(ts) AS day,
+                           SUM(CASE WHEN refused = 0 THEN 1 ELSE 0 END) AS answered,
+                           SUM(CASE WHEN refused = 1 THEN 1 ELSE 0 END) AS refused,
+                           COUNT(*) AS total
+                    FROM query_log
+                    GROUP BY day ORDER BY day DESC LIMIT 30
+                    """
+                ).fetchall()
+            )
+        ]
+
     top_sources = [
         SourceCount(source_name=name, count=count)
         for name, count in source_counter.most_common(limit)
@@ -166,4 +189,5 @@ def get_analytics(limit: int = 10) -> AnalyticsResponse:
         top_questions=top_questions,
         unanswered_questions=unanswered,
         top_sources=top_sources,
+        over_time=over_time,
     )

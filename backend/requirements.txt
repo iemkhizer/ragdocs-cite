@@ -25,3 +25,7 @@ tenacity>=8.3.0             # retry/backoff for embedding API calls
 langgraph>=0.2.0            # query pipeline orchestration (trace-aware node graph)
 langchain-core>=0.3.0       # core types used by langgraph
 sentence-transformers>=3.0.0  # local cross-encoder re-ranker (pulls torch)
+
+# --- User accounts / settings (SQLAlchemy; SQLite by default, PostgreSQL in prod) ---
+SQLAlchemy>=2.0.0          # ORM for users + settings
+psycopg[binary]>=3.1.0     # PostgreSQL driver (used when DATABASE_URL points at Postgres)
